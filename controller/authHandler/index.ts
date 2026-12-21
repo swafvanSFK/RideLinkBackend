@@ -1,15 +1,12 @@
-import { Router } from 'express';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { requireFirebaseAuth } from '../../middleware/auth.middleware';
-import { HttpError } from '../../middleware/error.middleware';
+import { HttpError } from '../../middleware/errorHandler';
 import {
   getUserByFirebaseUid,
   serializeUser,
   syncFirebaseUser,
   updateUserProfile,
-} from './auth.service';
-
-export const authRouter = Router();
+} from '../../services/authService';
 
 const syncProfileSchema = z
   .object({
@@ -24,36 +21,29 @@ const updateProfileSchema = z.object({
 
 /**
  * POST /auth/google (and alias POST /auth/sync)
- * Client signs in via Firebase (Google or Email/Password), then sends the Firebase ID token in
- * `Authorization: Bearer <idToken>`. Verifies the token and upserts the rider in PostgreSQL.
+ * Verifies the Firebase token and upserts the rider in PostgreSQL.
  */
-async function handleSyncUser(
-  req: Parameters<Parameters<typeof authRouter.post>[1]>[0],
-  res: Parameters<Parameters<typeof authRouter.post>[1]>[1],
-) {
-  const firebaseUser = req.firebaseUser;
+export async function syncUser(request: FastifyRequest, reply: FastifyReply) {
+  const firebaseUser = request.firebaseUser;
   if (!firebaseUser) {
     throw new HttpError(401, 'Unauthorized');
   }
 
-  const parsed = syncProfileSchema.safeParse(req.body);
+  const parsed = syncProfileSchema.safeParse(request.body);
   if (!parsed.success) {
     throw new HttpError(400, 'Invalid auth payload.', parsed.error.flatten().fieldErrors);
   }
 
   const user = await syncFirebaseUser(firebaseUser, parsed.data?.displayName);
-  res.status(200).json({ user: serializeUser(user) });
+  return reply.code(200).send({ user: serializeUser(user) });
 }
-
-authRouter.post('/google', requireFirebaseAuth, handleSyncUser);
-authRouter.post('/sync', requireFirebaseAuth, handleSyncUser);
 
 /**
  * GET /auth/me
  * Returns the authenticated rider's profile from PostgreSQL.
  */
-authRouter.get('/me', requireFirebaseAuth, async (req, res) => {
-  const firebaseUser = req.firebaseUser;
+export async function getMe(request: FastifyRequest, reply: FastifyReply) {
+  const firebaseUser = request.firebaseUser;
   if (!firebaseUser) {
     throw new HttpError(401, 'Unauthorized');
   }
@@ -63,24 +53,24 @@ authRouter.get('/me', requireFirebaseAuth, async (req, res) => {
     throw new HttpError(404, 'Rider profile not found. Call POST /auth/google first.');
   }
 
-  res.status(200).json({ user: serializeUser(user) });
-});
+  return reply.code(200).send({ user: serializeUser(user) });
+}
 
 /**
  * PATCH /auth/me
  * Updates the authenticated rider's displayName or defaultVehicleType.
  */
-authRouter.patch('/me', requireFirebaseAuth, async (req, res) => {
-  const firebaseUser = req.firebaseUser;
+export async function updateMe(request: FastifyRequest, reply: FastifyReply) {
+  const firebaseUser = request.firebaseUser;
   if (!firebaseUser) {
     throw new HttpError(401, 'Unauthorized');
   }
 
-  const parsed = updateProfileSchema.safeParse(req.body);
+  const parsed = updateProfileSchema.safeParse(request.body);
   if (!parsed.success) {
     throw new HttpError(400, 'Invalid profile payload.', parsed.error.flatten().fieldErrors);
   }
 
   const user = await updateUserProfile(firebaseUser.uid, parsed.data);
-  res.status(200).json({ user: serializeUser(user) });
-});
+  return reply.code(200).send({ user: serializeUser(user) });
+}

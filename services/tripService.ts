@@ -1,19 +1,19 @@
 import crypto from 'node:crypto';
 import type { Prisma, User } from '@prisma/client';
-import { prisma } from '../../config/prisma';
-import { HttpError } from '../../middleware/error.middleware';
+import { prisma } from '../config/prisma';
+import { HttpError } from '../middleware/errorHandler';
 import type {
   CreateTripInput,
   JoinTripInput,
   PlannedRouteInput,
   UpdateLocationInput,
-} from './trip.schemas';
+} from '../utils/tripSchemas';
 import {
   serializeLocation,
   serializeTrip,
   serializeTripPreview,
   type TripWithRelations,
-} from './trip.serializer';
+} from '../utils/tripSerializer';
 
 const INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const INVITE_LENGTH = 6;

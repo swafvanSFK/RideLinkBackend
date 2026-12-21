@@ -2,11 +2,11 @@ import type http from 'node:http';
 import type { User } from '@prisma/client';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
 import { z } from 'zod';
-import { env } from '../config/env';
-import { getFirebaseAuth } from '../config/firebase';
-import { prisma } from '../config/prisma';
-import { updateLocationSchema } from '../modules/trips/trip.schemas';
-import { upsertLocation } from '../modules/trips/trip.service';
+import { env } from './env';
+import { getFirebaseAuth } from './firebase';
+import { prisma } from './prisma';
+import { updateLocationSchema } from '../utils/tripSchemas';
+import { upsertLocation } from '../services/tripService';
 
 interface SocketData {
   user: User;

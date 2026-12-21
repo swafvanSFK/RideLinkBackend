@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "CommonJS",
     "moduleResolution": "node",
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
     "strict": true,
     "esModuleInterop": true,
@@ -12,6 +12,16 @@
     "resolveJsonModule": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts"],
+  "include": [
+    "index.ts",
+    "app.ts",
+    "config/**/*.ts",
+    "controller/**/*.ts",
+    "middleware/**/*.ts",
+    "Routers/**/*.ts",
+    "services/**/*.ts",
+    "utils/**/*.ts",
+    "types/**/*.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

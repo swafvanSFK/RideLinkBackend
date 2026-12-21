@@ -1,7 +1,7 @@
 import type { PreferredVehicle, User } from '@prisma/client';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { prisma } from '../../config/prisma';
-import { HttpError } from '../../middleware/error.middleware';
+import { prisma } from '../config/prisma';
+import { HttpError } from '../middleware/errorHandler';
 
 export function serializeUser(user: User) {
   return {

@@ -2,7 +2,6 @@ import type http from 'node:http';
 import type { User } from '@prisma/client';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
 import { z } from 'zod';
-import { env } from './env';
 import { getFirebaseAuth } from './firebase';
 import { prisma } from './prisma';
 import { updateLocationSchema } from '../utils/tripSchemas';
@@ -42,10 +41,12 @@ function extractSocketToken(socket: Socket): string | null {
 }
 
 function resolveCorsOrigin() {
-  if (env.CORS_ORIGIN === '*') {
+  const corsOrigin = process.env.CORS_ORIGIN || '*';
+  if (corsOrigin === '*') {
     return '*';
   }
-  return env.CORS_ORIGIN.split(',')
+  return corsOrigin
+    .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
 }

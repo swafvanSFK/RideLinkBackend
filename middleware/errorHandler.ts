@@ -1,5 +1,4 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
-import { env } from '../config/env';
 
 export class HttpError extends Error {
   statusCode: number;
@@ -37,7 +36,7 @@ export function errorHandler(
       ? err.message
       : statusCode < 500
         ? err.message
-        : env.NODE_ENV === 'production'
+        : process.env.NODE_ENV === 'production'
           ? 'Internal server error'
           : err.message || 'Internal server error';
 

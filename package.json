@@ -17,14 +17,17 @@
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
+    "@fastify/middie": "^9.4.0",
     "@prisma/client": "^6.6.0",
     "dotenv": "^16.5.0",
     "fastify": "^5.12.10",
     "firebase-admin": "^13.2.0",
+    "morgan": "^1.12.1",
     "socket.io": "^4.8.4",
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/morgan": "^1.9.10",
     "@types/node": "^22.14.0",
     "prisma": "^6.6.0",
     "tsx": "^4.19.3",

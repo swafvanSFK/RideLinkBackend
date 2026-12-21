@@ -14,7 +14,6 @@
   },
   "include": [
     "index.ts",
-    "app.ts",
     "config/**/*.ts",
     "controller/**/*.ts",
     "middleware/**/*.ts",

@@ -1,14 +1,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import admin, { type app as FirebaseApp, type auth as FirebaseAuth } from 'firebase-admin';
-import { env } from './env';
 
 let firebaseApp: FirebaseApp.App | null = null;
 
+export function hasFirebaseConfig(): boolean {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim()) {
+    return true;
+  }
+  return Boolean(
+    process.env.FIREBASE_PROJECT_ID?.trim() &&
+      process.env.FIREBASE_CLIENT_EMAIL?.trim() &&
+      process.env.FIREBASE_PRIVATE_KEY?.trim(),
+  );
+}
+
 function resolveServiceAccount(): admin.ServiceAccount {
   // Option A: Local service account JSON file path
-  if (env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim()) {
-    const resolvedPath = path.resolve(process.cwd(), env.FIREBASE_SERVICE_ACCOUNT_PATH.trim());
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim()) {
+    const resolvedPath = path.resolve(
+      process.cwd(),
+      process.env.FIREBASE_SERVICE_ACCOUNT_PATH.trim(),
+    );
     if (!fs.existsSync(resolvedPath)) {
       throw new Error(
         `Firebase service account file not found at "${resolvedPath}". ` +
@@ -21,14 +34,14 @@ function resolveServiceAccount(): admin.ServiceAccount {
 
   // Option B: Inline environment variables (recommended for production/CI)
   if (
-    env.FIREBASE_PROJECT_ID?.trim() &&
-    env.FIREBASE_CLIENT_EMAIL?.trim() &&
-    env.FIREBASE_PRIVATE_KEY?.trim()
+    process.env.FIREBASE_PROJECT_ID?.trim() &&
+    process.env.FIREBASE_CLIENT_EMAIL?.trim() &&
+    process.env.FIREBASE_PRIVATE_KEY?.trim()
   ) {
     return {
-      projectId: env.FIREBASE_PROJECT_ID.trim(),
-      clientEmail: env.FIREBASE_CLIENT_EMAIL.trim(),
-      privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+      projectId: process.env.FIREBASE_PROJECT_ID.trim(),
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL.trim(),
+      privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
     };
   }
 
